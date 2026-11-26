@@ -1526,13 +1526,20 @@ import { invokeEdgeFunction } from "./edge-function-client.js";
       return;
     }
 
-    const imageExtensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+    const mediaExtensions = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+      "video/mp4": "mp4",
+      "video/webm": "webm",
+      "video/quicktime": "mov"
+    };
     async function uploadMarketingImage(file, folder) {
-      if (!file || !imageExtensions[file.type]) {
-        throw new Error("Choose a JPG, PNG, or WebP image.");
+      if (!file || !mediaExtensions[file.type]) {
+        throw new Error("Choose a JPG, PNG, WebP image, or MP4, WebM, QuickTime video.");
       }
-      if (file.size > 10 * 1024 * 1024) throw new Error("Marketing images must be 10 MB or smaller.");
-      const path = `${folder}/${crypto.randomUUID()}.${imageExtensions[file.type]}`;
+      if (file.size > 10 * 1024 * 1024) throw new Error("Media files must be 10 MB or smaller.");
+      const path = `${folder}/${crypto.randomUUID()}.${mediaExtensions[file.type]}`;
       const { error } = await backend.client.storage
         .from("site-marketing")
         .upload(path, file, { cacheControl: "31536000", contentType: file.type, upsert: false });
