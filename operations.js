@@ -1591,23 +1591,28 @@ import { invokeEdgeFunction } from "./edge-function-client.js";
 
     const galleryTitle = input("text", "Optional caption");
     galleryTitle.maxLength = 120;
-    const galleryAlt = input("text", "Describe the image");
+    const galleryAlt = input("text", "Describe the image or video");
     galleryAlt.maxLength = 200;
     galleryAlt.required = true;
     const galleryFile = input("file");
-    galleryFile.accept = "image/jpeg,image/png,image/webp";
+    galleryFile.accept = "image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime";
     galleryFile.required = true;
+    const galleryMediaType = select([
+      ["image", "Image (JPG, PNG, WebP)"],
+      ["video", "Video (MP4, WebM, QuickTime)"]
+    ]);
     const galleryConsent = input("checkbox");
     galleryConsent.required = true;
     const galleryFeedback = node("p", "ops-form-message");
-    const galleryButton = node("button", "button button-primary", "Add gallery image");
+    const galleryButton = node("button", "button button-primary", "Add to gallery");
     galleryButton.type = "submit";
     const galleryForm = node("form", "ops-form");
     galleryForm.append(
       field("Caption (optional)", galleryTitle),
-      field("Accessible image description", galleryAlt),
-      field("Image (JPG, PNG, WebP; up to 10 MB)", galleryFile),
-      field("I have permission to publish any identifiable people in this image", galleryConsent),
+      field("Accessible description", galleryAlt),
+      field("Media type", galleryMediaType),
+      field("Image or Video (JPG, PNG, WebP, MP4, WebM; up to 10 MB)", galleryFile),
+      field("I have permission to publish any identifiable people in this content", galleryConsent),
       galleryFeedback,
       galleryButton
     );
@@ -1624,15 +1629,16 @@ import { invokeEdgeFunction } from "./edge-function-client.js";
           title: galleryTitle.value.trim(),
           alt_text: galleryAlt.value.trim(),
           object_path: uploadedPath,
+          media_type: galleryMediaType.value,
         });
         if (error) {
           const { error: cleanupError } = await backend.client.storage.from("site-marketing").remove([uploadedPath]);
           if (cleanupError) {
-            throw new Error(`Could not save gallery details: ${error.message}. Uploaded image cleanup also failed: ${cleanupError.message}`);
+            throw new Error(`Could not save gallery details: ${error.message}. Uploaded content cleanup also failed: ${cleanupError.message}`);
           }
           throw error;
         }
-        setMessage("Gallery image published. It will rotate on the homepage.");
+        setMessage("Gallery content published. It will rotate on the homepage.");
         await renderPage();
       } catch (error) {
         showError(error, galleryFeedback);
@@ -1649,8 +1655,12 @@ import { invokeEdgeFunction } from "./edge-function-client.js";
     promotionDescription.maxLength = 1000;
     promotionDescription.placeholder = "Describe the product or offer";
     const promotionFile = input("file");
-    promotionFile.accept = "image/jpeg,image/png,image/webp";
+    promotionFile.accept = "image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime";
     promotionFile.required = true;
+    const promotionMediaType = select([
+      ["image", "Image (JPG, PNG, WebP)"],
+      ["video", "Video (MP4, WebM, QuickTime)"]
+    ]);
     const promotionTarget = input("text", "#flavors or https://...");
     promotionTarget.maxLength = 500;
     const promotionActive = input("checkbox");
@@ -1662,7 +1672,8 @@ import { invokeEdgeFunction } from "./edge-function-client.js";
     promotionForm.append(
       field("Headline", promotionTitle),
       field("Description", promotionDescription),
-      field("Image (JPG, PNG, WebP; up to 10 MB)", promotionFile),
+      field("Media type", promotionMediaType),
+      field("Image or Video (JPG, PNG, WebP, MP4, WebM; up to 10 MB)", promotionFile),
       field("Link (optional; HTTPS or an on-site path)", promotionTarget),
       field("Show on the homepage", promotionActive),
       promotionFeedback,
@@ -1687,12 +1698,13 @@ import { invokeEdgeFunction } from "./edge-function-client.js";
           description: promotionDescription.value.trim(),
           object_path: uploadedPath,
           target_url: target,
+          media_type: promotionMediaType.value,
           is_active: promotionActive.checked,
         });
         if (error) {
           const { error: cleanupError } = await backend.client.storage.from("site-marketing").remove([uploadedPath]);
           if (cleanupError) {
-            throw new Error(`Could not save promotion details: ${error.message}. Uploaded image cleanup also failed: ${cleanupError.message}`);
+            throw new Error(`Could not save promotion details: ${error.message}. Uploaded content cleanup also failed: ${cleanupError.message}`);
           }
           throw error;
         }
